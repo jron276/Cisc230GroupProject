@@ -100,6 +100,8 @@ public class MainGame extends Application{
         single.setFont(Font.font(30));
         Button time = new Button("Time-Based Heist Mode");
         time.setFont(Font.font(30));
+        // Timed Heist mode (Myles): HeistScreen swaps its own screens into backGround.
+        time.setOnAction(e -> new HeistScreen(backGround, this::showMainMenu).showSetup());
         Button back = new Button("Back");
         back.setFont(Font.font(30));
         back.setOnAction(e -> showMainMenu());
