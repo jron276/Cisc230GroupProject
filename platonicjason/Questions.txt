@@ -1,163 +1,35 @@
-Question: Which of the following is NOT a way to conserve energy: ? 
-A. Unplugging any devices when not in use 
-B. Turning off lights when leaving the room.
-C. Keeping windows closed to retain heatindoors in the winter.
-D. Washing laundry in small loads instead of full loads. 
-ANSWER: D. Washing full loads of
-laundry saves energy since each
-load of laundry takes energy to
-wash. | 10
-
-Question: Which of the following is NOT a way to conserve energy?
-A. Unplugging any devices when not in use.
-B. Turning off lights when leaving the room.
-C. Keeping windows closed to retain heat indoors in the winter.
-D. Washing laundry in small loads instead of full loads.
-Answer: D. Washing full loads of
-laundry saves energy since each
-load of laundry takes energy to
-wash. |10
-
-
-Statement: Keeping blindsclosed during the hottest parts of the day to limit excess 
-heat in the summer is a way to conserve energy.
-Answer: True
-
-Question: What is the name of the series of gardens around campus that 
-attract pollinators and supports the study of pollinator activity on campus?
-A. Bee Garden
-B. Pollinator Path
-C. Butterfly Garden
-D. Bee Path
-Answer: B
-
-Statement: The Pollinator Path is a series of gardens around campus which attract
-pollinators and support the study of pollinator activity on campus.
-Answer: True
-
-Biking Question: Where is there a bike repair station located on campus?
-A. On the south side of O'Shaughnessy Stadium.
-B. Inside the secure bike storage in Frey Residence Hall.
-C. Inside the secure bike storage in Schoenecker Hall North.
-D. All of the above.
-Answer: D
-
-Statement: A bike repair station is located between ASC and O'Shaughnessy Stadium.
-Answer: True
-Food Question: Which of the following is NOT a helpful tip for reducing food waste?
-A. Storing produce properly.
-B. Planning meals at the beginning of the week.
-C. Only purchasing what you need.
-D. Storing all items from the store in the refrigerator.
-Answer: D
-
-Statement: In The View and the Northsider, you can mix and match food from
-different stations to make the perfect meal for you.
-Answer: True. 
-
-You can customize your meals and reduce food waste by only
-taking the food you like from each station.
-
-Question: Which of thefollowing is NOT a way toconserve water?
-A. Eating more plant- based meals.
-B. Taking shorter showers.
-C. Leaving the sink on while brushing your teeth.
-D. Only washing full loads of laundry.
-Answer: C
-
-Statement: The water that collects in the storm drains located on campus and the
-surrounding streets ends up in the Mississippi River.
-Answer: True
-
-Question: The Sustainability minor is available to students in which of the following fields?
-A. Arts and Sciences
-B. Engineering
-C. Business
-D. All of the above and more
-Answer: D. 
-
-The Sustainability
-minor is available to all majors
-except Environmental Studies
-majors.
-
-Statement: The Sustainability Scholars research designation through the Undergraduate
-Research Opportunities Program is open to students in all fields and majors.
-Answer: True
-
-Engagement Question: Which of the following are clubs at St. Thomas?
-A. Sustainability Club
-B. Earth, Environment, and Society Club
-C. Tommie Outdoors
-D. All of the above
-Answer: D. All of the above are clubs at St. Thomas.
-
-Statement: The Undergraduate Student Government has a Sustainability Committee Chair
-position that is elected each year.
-Answer: True
-
-Question: Reuse Dining Services reduces waste by..
-A. Safely recovering leftover food to be donated.
-B. Offering reusable to-go containers in T's.
-C. Offering a discount for bringing your own reusable cup to campus coffee shops.
-D. All of the above.
-Answer: D
-
-Statement: Tommies Closet is a monthly pop-up that allows students to shop for
-secondhand clothes donated by fellow Tommies for a discount prices.
-Answer: False. 
-
-Tommies Closet
-is free for students to shop.
-
-Question: At St. Thomas, the following items are accepted for recycling in the blue recycling
-bins around campus
-A. Glass
-B. Lightbulbs
-C. Plastic bags
-D. Batteries
-Answer: A. 
-
-Glass is accepted for
-recycling in the blue recycling
-bins around campus. The other
-items can be disposed of
-through the specialized
-recycling bins on campus.
-
-Statement: Plastic bags can be recycled in the blue recycling bins around campus.
-Answer: False. 
-
-Plastic bags
-should not be put in the blue
-recycling bins and instead
-should be reused or brought to
-the specialized recycling bins.
-
-Question: All of the following items are accepted for organics recycling (compost), EXCEPT
-A. All food scraps
-B. Napkins
-C. All paper cups
-D. Flower trimmings
-Answer: C. 
-
-Paper cups must
-have a BPI logo to be accepted
-for organics recycling.
-
-Statement: At St. Thomas, items that are placed in the green organics recycling bins are
-turned into compost that can be used in gardens and lawns.
-Answer: True
-
-Question: Where is there a specialized recycling bin located on campus?
-A. Outside the Campus Store in Murray-Herrick
-B. In the entrance to the Facilities & Design Center
-C. In the create[space]
-D. All of the above
-Answer: D. Specialized recycling
-bins can be found at all of those
-locations.
-
-
-Statement: Plastic bags are accepted for recycling at the specialized recycling stations on campus.
-Answer: True
+# ============================================================
+# Sustainability Trivia Questions
+#
+# MC: TOPIC|MULTIPLE_CHOICE|DIFFICULTY|question|A|B|C|D|answerLetter|explanation
+# TF: TOPIC|TRUE_FALSE|DIFFICULTY|statement|True or False|explanation
+#
+# ============================================================
+ 
+# ===== EASY (9 questions) =====
+ENERGY|MULTIPLE_CHOICE|EASY|Which of the following is NOT a way to conserve energy?|Unplugging any devices when not in use|Turning off lights when leaving the room|Keeping windows closed to retain heat indoors in the winter|Washing laundry in small loads instead of full loads|D|Washing full loads of laundry saves energy since each load takes energy to wash.
+ENERGY|TRUE_FALSE|EASY|Keeping blinds closed during the hottest parts of the day to limit excess heat in the summer is a way to conserve energy.|True|
+POLLINATOR PATH|TRUE_FALSE|EASY|The Pollinator Path is a series of gardens around campus which attract pollinators and support the study of pollinator activity on campus.|True|
+FOOD|MULTIPLE_CHOICE|EASY|Which of the following is NOT a helpful tip for reducing food waste?|Storing produce properly|Planning meals at the beginning of the week|Only purchasing what you need|Storing all items from the store in the refrigerator|D|
+WATER|MULTIPLE_CHOICE|EASY|Which of the following is NOT a way to conserve water?|Eating more plant-based meals|Taking shorter showers|Leaving the sink on while brushing your teeth|Only washing full loads of laundry|C|
+ENGAGEMENT|MULTIPLE_CHOICE|EASY|Which of the following are clubs at St. Thomas?|Sustainability Club|Earth, Environment, and Society Club|Tommie Outdoors|All of the above|D|All of the above are clubs at St. Thomas.
+REUSE|MULTIPLE_CHOICE|EASY|Dining Services reduces waste by...|Safely recovering leftover food to be donated|Offering reusable to-go containers in T's|Offering a discount for bringing your own reusable cup to campus coffee shops|All of the above|D|
+RECYCLING|TRUE_FALSE|EASY|Plastic bags can be recycled in the blue recycling bins around campus.|False|Plastic bags should not be put in the blue recycling bins and instead should be reused or brought to the specialized recycling bins.
+ORGANICS RECYCLING|TRUE_FALSE|EASY|At St. Thomas, items that are placed in the green organics recycling bins are turned into compost that can be used in gardens and lawns.|True|
+ 
+# ===== MEDIUM (8 questions) =====
+POLLINATOR PATH|MULTIPLE_CHOICE|MEDIUM|What is the name of the series of gardens around campus that attract pollinators and supports the study of pollinator activity on campus?|Bee Garden|Pollinator Path|Butterfly Garden|Bee Path|B|
+BIKING|MULTIPLE_CHOICE|MEDIUM|Where is there a bike repair station located on campus?|On the south side of O'Shaughnessy Stadium|Inside the secure bike storage in Frey Residence Hall|Inside the secure bike storage in Schoenecker Hall North|All of the above|D|
+FOOD|TRUE_FALSE|MEDIUM|In The View and the Northsider, you can mix and match food from different stations to make the perfect meal for you.|True|You can customize your meals and reduce food waste by only taking the food you like from each station.
+ACADEMICS/RESEARCH|MULTIPLE_CHOICE|MEDIUM|The Sustainability minor is available to students in which of the following fields?|Arts and Sciences|Engineering|Business|All of the above and more|D|The Sustainability minor is available to all majors except Environmental Studies majors.
+ENGAGEMENT|TRUE_FALSE|MEDIUM|The Undergraduate Student Government has a Sustainability Committee Chair position that is elected each year.|True|
+REUSE|TRUE_FALSE|MEDIUM|Tommies Closet is a monthly pop-up that allows students to shop for secondhand clothes donated by fellow Tommies for a discount price.|False|Tommies Closet is free for students to shop.
+RECYCLING|MULTIPLE_CHOICE|MEDIUM|At St. Thomas, which of the following items is accepted for recycling in the blue recycling bins around campus?|Glass|Lightbulbs|Plastic bags|Batteries|A|Glass is accepted in the blue recycling bins. The other items can be disposed of through the specialized recycling bins on campus.
+SPECIALIZED RECYCLING|MULTIPLE_CHOICE|MEDIUM|Where is there a specialized recycling bin located on campus?|Outside the Campus Store in Murray-Herrick|In the entrance to the Facilities & Design Center|In the create[space]|All of the above|D|Specialized recycling bins can be found at all of those locations.
+ 
+# ===== HARD (5 questions) =====
+BIKING|TRUE_FALSE|HARD|A bike repair station is located between ASC and O'Shaughnessy Stadium.|True|
+WATER|TRUE_FALSE|HARD|The water that collects in the storm drains located on campus and the surrounding streets ends up in the Mississippi River.|True|
+ACADEMICS/RESEARCH|TRUE_FALSE|HARD|The Sustainability Scholars research designation through the Undergraduate Research Opportunities Program is open to students in all fields and majors.|True|
+ORGANICS RECYCLING|MULTIPLE_CHOICE|HARD|All of the following items are accepted for organics recycling (compost), EXCEPT:|All food scraps|Napkins|All paper cups|Flower trimmings|C|Paper cups must have a BPI logo to be accepted for organics recycling.
+SPECIALIZED RECYCLING|TRUE_FALSE|HARD|Plastic bags are accepted for recycling at the specialized recycling stations on campus.|True|
