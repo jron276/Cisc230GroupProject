@@ -29,11 +29,32 @@ public final class QuestionBank {
 
         try{
             Scanner scan = new Scanner(file);
-            int lineNumber = 0;
 
             while (scan.hasNextLine()) {
-                String line = scan.nextLine();
-                
+                String line = scan.nextLine().trim();
+            
+                if(line.isEmpty() || line.startWith('#')){
+                    continue;
+            }
+
+            String[] parts = line.split("\\|", -1);
+
+            try{
+
+                String topic = parts[0].trim();
+                DifficultyLevel difficulty = new DifficultyLevel(parts[1]);
+                String text = parts[2].trim();
+
+               for(int i = 3; i <= parts.length ;i++){
+                   List.of(parts[i]);
+                    
+                }
+
+            }
+
+        } 
+
+            
                 
         
         // questions.add(new Question("POLLINATOR_PATH", DifficultyLevel.EASY,
