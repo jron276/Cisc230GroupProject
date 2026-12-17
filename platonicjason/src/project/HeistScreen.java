@@ -160,7 +160,7 @@ public class HeistScreen {
     private void startGame(String name, DifficultyLevel difficulty) {
         stopTimers();
         // TODO (Jose): replace the sample questions with the questions loaded from the file.
-        game = new HeistGame(name, difficulty, QuestionBank.getSampleQuestions());
+        game = new HeistGame(name, difficulty, QuestionBank.loadQuestions("Questions.txt"));
         lastName = name;
         lastDifficulty = difficulty;
 
