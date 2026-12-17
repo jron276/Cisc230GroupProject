@@ -1,0 +1,4 @@
+Jason	HARD	5700
+Mandy	EASY	6200
+Niko	MEDIUM	5200
+Trevor	HARD	4800
