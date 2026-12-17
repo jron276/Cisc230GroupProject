@@ -13,7 +13,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -23,6 +22,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.util.Duration;
+import java.io.IOException;
 
 /*
  * CISC230 Semester Project - Sustainability Trivia Game
@@ -54,6 +54,8 @@ public class HeistScreen {
 
     private final StackPane root;
     private final Runnable backToMenu;
+    private final Leaderboard scores = new Leaderboard();
+    private final LeaderboardScreen leaderboardScreen;
 
     private HeistGame game;
     private Timeline countdown;
@@ -80,6 +82,7 @@ public class HeistScreen {
     public HeistScreen(StackPane root, Runnable backToMenu) {
         this.root = root;
         this.backToMenu = backToMenu;
+        leaderboardScreen = new LeaderboardScreen(root, scores);
     }
 
     // =====================================================================
@@ -159,7 +162,6 @@ public class HeistScreen {
 
     private void startGame(String name, DifficultyLevel difficulty) {
         stopTimers();
-        // TODO (Jose): replace the sample questions with the questions loaded from the file.
         game = new HeistGame(name, difficulty, QuestionBank.loadQuestions("Questions.txt"));
         lastName = name;
         lastDifficulty = difficulty;
@@ -345,24 +347,26 @@ public class HeistScreen {
         Label finalScore = heading("CASH YOU KEEP: $" + game.getFinalScore(), 34);
         finalScore.setStyle("-fx-text-fill: #7dff9b;");
 
-        // TODO (Jose): save the result here, for example
-        //   leaderboard.addResult(game);   or   fileManager.save(game.toResultRecord());
+        try {
+            scores.addResult(game);
+        } catch (IOException ex) {
+            System.err.println("Could not save score: " + ex.getMessage());
+        }
 
         Button playAgain = button("Play Again");
         playAgain.setOnAction(e -> startGame(lastName, lastDifficulty));
         Button changeHacker = button("Change Hacker");
         changeHacker.setOnAction(e -> showSetup());
         Button leaderboard = button("View Leaderboard");
-        // TODO (Aaron/Jose): open the leaderboard screen once it exists.
-        leaderboard.setDisable(true);
-        leaderboard.setTooltip(new Tooltip("Leaderboard coming soon"));
         Button menu = button("Main Menu");
         menu.setOnAction(e -> leaveToMenu());
 
         HBox buttons = new HBox(14, playAgain, changeHacker, leaderboard, menu);
         buttons.setAlignment(Pos.CENTER);
 
-        show(panel(title, table, finalScore, buttons));
+        VBox results = panel(title, table, finalScore, buttons);
+        leaderboard.setOnAction(e -> leaderboardScreen.show(() -> show(results)));
+        show(results);
     }
 
     private void addRow(GridPane table, int row, String name, String value) {

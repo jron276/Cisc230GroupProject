@@ -58,6 +58,10 @@ public class MainGame extends Application{
 		start.setFont(Font.font(50));
 		start.setOnAction(this :: startGame);
 		
+		Button leaderboard = new Button("Leaderboard");
+		leaderboard.setFont(Font.font(50));
+		leaderboard.setOnAction(e -> new LeaderboardScreen(backGround, new Leaderboard()).show(this::showMainMenu));
+		
 		Button about = new Button("About Sustainability");
 		about.setFont(Font.font(50));
 		about.setOnAction(this :: sustainScreen);
@@ -66,7 +70,7 @@ public class MainGame extends Application{
 		quit.setFont(Font.font(50));
 		quit.setOnAction(e -> primaryStage.close());
 		
-		mainMenu = new VBox(20, gameTitle, start, about, quit);
+		mainMenu = new VBox(20, gameTitle, start, leaderboard, about, quit);
 		mainMenu.setAlignment(Pos.CENTER);
 		
 		backGround = new StackPane(mainMenu, imgView1);
