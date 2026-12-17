@@ -33,16 +33,16 @@ public final class QuestionBank {
             while (scan.hasNextLine()) {
                 String line = scan.nextLine().trim();
             
-                if(line.isEmpty() || line.startWith('#')){
+                if(line.isEmpty() || line.startsWith("#")){
                     continue;
-            }
+                }
 
             String[] parts = line.split("\\|", -1);
 
             try{
 
                 String topic = parts[0].trim();
-                DifficultyLevel difficulty = new DifficultyLevel(parts[1]);
+                DifficultyLevel difficulty = DifficultyLevel.fromText(parts[1]);
                 String text = parts[2].trim();
 
                for(int i = 3; i <= parts.length ;i++){
@@ -50,10 +50,13 @@ public final class QuestionBank {
                     
                 }
 
+                } catch (Exception e) {
+                    continue;
+                }
             }
-
-        } 
-
+            } catch (Exception e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
             
                 
         
