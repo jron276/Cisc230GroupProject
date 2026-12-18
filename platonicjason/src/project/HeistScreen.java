@@ -9,6 +9,8 @@ import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
@@ -56,10 +58,13 @@ public class HeistScreen {
     private final Runnable backToMenu;
     private final Leaderboard scores = new Leaderboard();
     private final LeaderboardScreen leaderboardScreen;
+    private final Runnable backToModes;
+    private Runnable escapeAction;
 
     private HeistGame game;
     private Timeline countdown;
     private PauseTransition feedbackPause;
+    private Runnable continueFeedback;
 
     // Remembered so "Play Again" can restart with the same player and hacker.
     private String lastName = "";
@@ -80,9 +85,14 @@ public class HeistScreen {
      * @param backToMenu what to run when the player returns to the main menu
      */
     public HeistScreen(StackPane root, Runnable backToMenu) {
+        this(root, backToMenu, backToMenu);
+    }
+
+    public HeistScreen(StackPane root, Runnable backToMenu, Runnable backToModes) {
         this.root = root;
         this.backToMenu = backToMenu;
         leaderboardScreen = new LeaderboardScreen(root, scores);
+        this.backToModes = backToModes;
     }
 
     // =====================================================================
@@ -90,6 +100,7 @@ public class HeistScreen {
     // =====================================================================
 
     public void showSetup() {
+        escapeAction = backToModes;
         stopTimers();
 
         Label title = heading("TIMED HEIST", 46);
@@ -163,6 +174,7 @@ public class HeistScreen {
     private void startGame(String name, DifficultyLevel difficulty) {
         stopTimers();
         game = new HeistGame(name, difficulty, QuestionBank.loadQuestions("Questions.txt"));
+        escapeAction = this::endRun;
         lastName = name;
         lastDifficulty = difficulty;
 
@@ -206,12 +218,26 @@ public class HeistScreen {
         quit.setOnAction(e -> leaveToMenu());
 
         VBox content = panel(statusBar, targetLabel, questionLabel, answerBox, feedbackLabel, quit);
+        // Use the same buttons and scoring for mouse and keyboard answers.
+        content.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (continueFeedback == null && !game.isOver()) {
+                for (Button choice : answerButtons) {
+                    if (event.getCode() == choice.getUserData()
+                            || (event.getCode() == KeyCode.ENTER && event.getTarget() == choice)) {
+                        event.consume();
+                        choice.fire();
+                        return;
+                    }
+                }
+            }
+        });
         content.setMaxWidth(1000);
         show(content);
     }
 
     /** Shows the current question. QuestionType decides 4 lettered buttons or True/False. */
     private void showQuestion() {
+        continueFeedback = null;
         Question question = game.getCurrentQuestion();
         if (question == null) {
             return;
@@ -236,10 +262,11 @@ public class HeistScreen {
                     break;
                 case TRUE_FALSE:
                 default:
-                    label = options.get(i);
+                    label = (options.get(i).trim().equalsIgnoreCase("True") ? "T.  " : "F.  ") + options.get(i);
                     break;
             }
             Button choice = button(label);
+            choice.setUserData(KeyCode.valueOf(label.substring(0, 1)));
             choice.setMaxWidth(800);
             choice.setWrapText(true);
             final int index = i;
@@ -276,18 +303,24 @@ public class HeistScreen {
         if (answer.getQuestion().hasExplanation()) {
             message += "\n" + answer.getQuestion().getExplanation();
         }
-        feedbackLabel.setText(message);
+        feedbackLabel.setText(message + "\nPress Enter or Space to continue.");
         updateStatus();
 
         if (game.isOver()) {
             // Vault cleared: stop the clock, let the feedback show, then go to results.
             countdown.stop();
-            feedbackPause = new PauseTransition(FEEDBACK_TIME);
-            feedbackPause.setOnFinished(e -> showResults());
-        } else {
-            feedbackPause = new PauseTransition(FEEDBACK_TIME);
-            feedbackPause.setOnFinished(e -> showQuestion());
         }
+        feedbackPause = new PauseTransition(FEEDBACK_TIME);
+        continueFeedback = () -> {
+            feedbackPause.stop();
+            continueFeedback = null;
+            if (game.isOver()) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        };
+        feedbackPause.setOnFinished(e -> continueFeedback.run());
         feedbackPause.play();
     }
 
@@ -320,9 +353,11 @@ public class HeistScreen {
     // =====================================================================
 
     private void showResults() {
+        escapeAction = backToModes;
         stopTimers();
 
-        String headline = game.isVaultCleared() ? "VAULT CLEARED!" : "TIME'S UP - YOU ESCAPED!";
+        String headline = game.isVaultCleared() ? "VAULT CLEARED!"
+                : game.getSecondsLeft() > 0 ? "YOU ESCAPED!" : "TIME'S UP - YOU ESCAPED!";
         Label title = heading(headline, 44);
 
         GridPane table = new GridPane();
@@ -365,8 +400,39 @@ public class HeistScreen {
         buttons.setAlignment(Pos.CENTER);
 
         VBox results = panel(title, table, finalScore, buttons);
-        leaderboard.setOnAction(e -> leaderboardScreen.show(() -> show(results)));
+        // Both early exits and cleared vaults use the same results controls.
+        var options = java.util.List.of(playAgain, changeHacker, leaderboard, menu);
+        for (Button option : options) {
+            option.setOnMouseMoved(e -> option.requestFocus());
+            option.focusedProperty().addListener((obs, old, focused) ->
+                    option.setStyle(focused ? BUTTON_STYLE + "-fx-background-color: #289664;"
+                            + "-fx-effect: dropshadow(gaussian, #70c9ff, 12, 0.8, 0, 0);" : BUTTON_STYLE));
+        }
+        results.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            int index = Math.max(0, options.indexOf(results.getScene().getFocusOwner()));
+            switch (event.getCode()) {
+                case LEFT, UP -> index = Math.floorMod(index - 1, options.size());
+                case RIGHT, DOWN -> index = (index + 1) % options.size();
+                case ENTER, SPACE -> {
+                    event.consume();
+                    options.get(index).fire();
+                    return;
+                }
+                default -> { return; }
+            }
+            event.consume();
+            options.get(index).requestFocus();
+        });
+        leaderboard.setOnAction(e -> {
+            escapeAction = backToMenu;
+            leaderboardScreen.show(() -> {
+                escapeAction = backToModes;
+                root.getChildren().setAll(results);
+                leaderboard.requestFocus();
+            });
+        });
         show(results);
+        playAgain.requestFocus();
     }
 
     private void addRow(GridPane table, int row, String name, String value) {
@@ -381,13 +447,34 @@ public class HeistScreen {
     // =====================================================================
 
     /** Stop every timer so an old game can never tick or advance after leaving the screen. */
-    private void stopTimers() {
+    public void stopTimers() {
+        continueFeedback = null;
         if (countdown != null) {
             countdown.stop();
         }
         if (feedbackPause != null) {
             feedbackPause.stop();
         }
+    }
+
+    public void handleEscape() {
+        if (escapeAction != null) escapeAction.run();
+    }
+
+    private void endRun() {
+        game.endRun();
+        showResults();
+    }
+
+    /** Pause both clocks without losing the current question or feedback. */
+    public void pauseTimers() {
+        if (countdown != null) countdown.pause();
+        if (feedbackPause != null) feedbackPause.pause();
+    }
+
+    public void resumeTimers() {
+        if (countdown != null && countdown.getStatus() == Animation.Status.PAUSED) countdown.play();
+        if (feedbackPause != null && feedbackPause.getStatus() == Animation.Status.PAUSED) feedbackPause.play();
     }
 
     private void leaveToMenu() {
@@ -397,7 +484,22 @@ public class HeistScreen {
 
     private void show(VBox content) {
         StackPane.setAlignment(content, Pos.CENTER);
+        // Shortcuts belong to the current panel, so no old handler survives navigation.
+        content.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (!event.isConsumed() && (event.getCode() == KeyCode.SPACE || event.getCode() == KeyCode.ENTER)
+                    && continueFeedback != null) {
+                event.consume();
+                continueFeedback.run();
+            }
+        });
+        content.sceneProperty().addListener((observable, previous, current) -> {
+            if (current == null) {
+                stopTimers();
+            }
+        });
         root.getChildren().setAll(content);
+        content.setFocusTraversable(true);
+        content.requestFocus();
     }
 
     private VBox panel(javafx.scene.Node... children) {

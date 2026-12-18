@@ -155,6 +155,11 @@ public class HeistGame extends TriviaGame {
         return vaultCleared && getCorrectCount() * 100 >= getAnsweredCount() * VAULT_BONUS_MIN_PERCENT;
     }
 
+    /** Leave with current loot without awarding a vault bonus. */
+    void endRun() {
+        finished = true;
+    }
+
     @Override
     public boolean isOver() {
         return finished;

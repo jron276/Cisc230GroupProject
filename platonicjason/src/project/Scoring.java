@@ -19,19 +19,27 @@ public final class Scoring {
     private final boolean bonus;
 
     public Scoring(Round.Difficulty difficulty, int timeLimit, boolean bonus, Random random) {
+        this(switch (Objects.requireNonNull(difficulty)) {
+            case EASY -> 800;
+            case MEDIUM -> 825;
+            case HARD -> 850;
+        }, MAX_PAYOUT, timeLimit, bonus, random);
+    }
+
+    /** Rampage rewards depend only on the current wanted level. */
+    public static Scoring rampageOffer(Round round, boolean trueFalse, int number, Random random) {
+        return new Scoring(800 + 50 * (round.getStars() - 1), 1200,
+                round.getTimeLimit(trueFalse), round.isBonus(number), random);
+    }
+
+    private Scoring(int low, int cap, int timeLimit, boolean bonus, Random random) {
         if (timeLimit <= FULL_SECONDS + 1) {
             throw new IllegalArgumentException("The time limit must be at least four seconds.");
         }
         this.timeLimit = timeLimit;
         this.bonus = bonus;
-        // Narrow, overlapping ranges keep speed and accuracy more important than luck.
-        int low = switch (Objects.requireNonNull(difficulty)) {
-            case EASY -> 800;
-            case MEDIUM -> 825;
-            case HARD -> 850;
-        };
         int roll = low + random.nextInt(RANGE_WIDTH + 1);
-        startingPayout = Math.min(MAX_PAYOUT, roll + (bonus ? BONUS_EXTRA : 0));
+        startingPayout = Math.min(cap, roll + (bonus ? BONUS_EXTRA : 0));
     }
 
     public int getStartingPayout() { return startingPayout; }

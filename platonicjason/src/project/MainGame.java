@@ -29,6 +29,7 @@ public class MainGame extends Application{
 	private MediaPlayer mediaPlayer;
 	private ImageView imgView1;
 	private ImageView imgView2;
+    private GameWindow windowControls;
 	
 	@Override
 	public void start(Stage primaryStage) {
@@ -60,7 +61,10 @@ public class MainGame extends Application{
 		
 		Button leaderboard = new Button("Leaderboard");
 		leaderboard.setFont(Font.font(50));
-		leaderboard.setOnAction(e -> new LeaderboardScreen(backGround, new Leaderboard()).show(this::showMainMenu));
+		leaderboard.setOnAction(e -> {
+            windowControls.setEscapeAction(this::showMainMenu);
+            new LeaderboardScreen(backGround, new Leaderboard()).show(this::showMainMenu);
+        });
 		
 		Button about = new Button("About Sustainability");
 		about.setFont(Font.font(50));
@@ -68,7 +72,7 @@ public class MainGame extends Application{
 		
 		Button quit = new Button("Quit Game");
 		quit.setFont(Font.font(50));
-		quit.setOnAction(e -> primaryStage.close());
+		quit.setOnAction(e -> windowControls.showQuit());
 		
 		mainMenu = new VBox(20, gameTitle, start, leaderboard, about, quit);
 		mainMenu.setAlignment(Pos.CENTER);
@@ -77,18 +81,25 @@ public class MainGame extends Application{
 		StackPane.setAlignment(imgView1, Pos.BOTTOM_RIGHT);
 		backGround.setBackground(new Background(bgImage));
 		
-		Scene scene = new Scene(backGround, 800, 800);
+		StackPane windowRoot = new StackPane(backGround);
+        Scene scene = new Scene(windowRoot, 1000, 850);
+        windowControls = new GameWindow(primaryStage, scene, windowRoot, backGround);
 		primaryStage.setTitle("Platonic Jason");
         primaryStage.setScene(scene);
-        primaryStage.setFullScreen(true);
+        primaryStage.setFullScreenExitKeyCombination(javafx.scene.input.KeyCombination.NO_MATCH);
+        primaryStage.setFullScreen(false);
         primaryStage.show();
 	}
 	
 	private void showMainMenu() {
+        windowControls.setEscapeAction(windowControls::showQuit);
+        windowControls.setRunControls(() -> {}, () -> {}, () -> {});
 	    backGround.getChildren().setAll(mainMenu, imgView1);
 	}
 	
 	public void startGame (ActionEvent event) {
+        windowControls.setEscapeAction(this::showMainMenu);
+        windowControls.setRunControls(() -> {}, () -> {}, () -> {});
 		Image jacket = new Image(getClass().getResourceAsStream("/jacket.png"));
 		imgView2 = new ImageView();
 		imgView2.setImage(jacket);
@@ -102,10 +113,23 @@ public class MainGame extends Application{
 
         Button single = new Button("Single Player Rampage Mode");
         single.setFont(Font.font(30));
+        single.setOnAction(e -> {
+            RampageView view = new RampageView();
+            view.getStylesheets().add(getClass().getResource("rampage.css").toExternalForm());
+            backGround.getChildren().setAll(view);
+            windowControls.setRunControls(view::pauseTimers, view::resumeTimers, view::stopTimer);
+            windowControls.setEscapeAction(view::handleEscape);
+            new RampageScreen(view, this::showMainMenu, () -> startGame(null)).start();
+        });
         Button time = new Button("Time-Based Heist Mode");
         time.setFont(Font.font(30));
         // Timed Heist mode (Myles): HeistScreen swaps its own screens into backGround.
-        time.setOnAction(e -> new HeistScreen(backGround, this::showMainMenu).showSetup());
+        time.setOnAction(e -> {
+            HeistScreen heist = new HeistScreen(backGround, this::showMainMenu, () -> startGame(null));
+            windowControls.setRunControls(heist::pauseTimers, heist::resumeTimers, heist::stopTimers);
+            windowControls.setEscapeAction(heist::handleEscape);
+            heist.showSetup();
+        });
         Button back = new Button("Back");
         back.setFont(Font.font(30));
         back.setOnAction(e -> showMainMenu());
@@ -118,6 +142,7 @@ public class MainGame extends Application{
     }
 	
 	public void sustainScreen (ActionEvent event) {
+        windowControls.setEscapeAction(this::showMainMenu);
 		Text text1 = new Text("The Student Sustainability Leadership Program (SSLP),"
 		+ "part of the University of St. Thomas Office of Sustainability Initiatives (OSI),\n"
 		+ "increases sustainability knowledge and engagement through peer education,"
@@ -150,6 +175,12 @@ public class MainGame extends Application{
 		mediaPlayer.play();
 	}
 	
+    @Override
+    public void stop() {
+        if (windowControls != null) windowControls.stopRun();
+        if (mediaPlayer != null) mediaPlayer.dispose();
+    }
+
     public static void main(String[] args) {
     	launch(args);
     }

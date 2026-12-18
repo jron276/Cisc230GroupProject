@@ -1,0 +1,64 @@
+/* Shared colors for the menu and Rampage screens. */
+.arcade {
+    -fx-padding: 26;
+}
+.panel {
+    -fx-font-size: 16px;
+    -fx-background-color: rgba(18, 13, 42, 0.96);
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(235, 197, 255, 0.48);
+    -fx-border-radius: 20;
+    -fx-padding: 32;
+    -fx-spacing: 15;
+    -fx-alignment: center-left;
+    -fx-effect: dropshadow(gaussian, rgba(19, 6, 34, 0.48), 32, 0.16, 0, 10);
+}
+.panel .label { -fx-text-fill: #eee7ff; }
+.panel .eyebrow {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #6ffaf6;
+}
+.panel .heading {
+    -fx-font-size: 32px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.panel .question {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+.panel .accent { -fx-text-fill: #ff86c8; -fx-font-weight: bold; }
+.panel .muted { -fx-text-fill: #c7bddc; -fx-font-size: 15px; }
+.panel .button, .panel .text-field {
+    -fx-background-color: #332750;
+    -fx-background-radius: 9;
+    -fx-border-color: #574c78;
+    -fx-border-radius: 9;
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #c7bddc;
+    -fx-padding: 11 16;
+    -fx-alignment: center-left;
+}
+.panel .button { -fx-cursor: hand; -fx-font-weight: bold; }
+.panel .button:hover { -fx-background-color: #51416e; }
+.panel .button:focused, .panel .text-field:focused { -fx-border-color: #67fff4; }
+.panel .primary { -fx-background-color: #68f5ef; -fx-text-fill: #140c28; -fx-border-color: transparent; }
+.panel .primary:hover, .panel .primary:focused { -fx-background-color: #b1fffc; }
+.panel .progress-bar { -fx-accent: #62ebe6; -fx-pref-height: 8; }
+.panel .progress-bar .track { -fx-background-color: #473a61; }
+.panel .progress-bar .bar { -fx-background-insets: 0; -fx-padding: 4; }
+.panel .stars { -fx-text-fill: #ffcc65; -fx-font-size: 22px; }
+.panel .health { -fx-accent: #ff72b9; }
+
+/* Reserve the focus border so moving through setup never shifts the choices. */
+.panel .radio-button.setup-control {
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-padding: 3 7;
+}
+.panel .setup-control:focused {
+    -fx-border-color: #70c9ff;
+    -fx-effect: dropshadow(gaussian, rgba(80, 176, 255, 0.4), 5, 0.2, 0, 0);
+}

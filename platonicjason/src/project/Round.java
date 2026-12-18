@@ -15,6 +15,7 @@ public final class Round {
     };
     public static final int TOTAL_QUESTIONS = WAVES[WAVES.length - 1].lastQuestion;
 
+    private int firstQuestion;
     private final int stars;
     private final Difficulty difficulty;
     private final int lastQuestion;
@@ -26,6 +27,7 @@ public final class Round {
     private Round(int stars, Difficulty difficulty, int lastQuestion, int damage,
                   int multipleChoiceSeconds, int trueFalseSeconds, int transitionSeconds) {
         this.stars = stars;
+        this.firstQuestion = stars == 1 ? 1 : new int[]{0, 3, 6, 10, 14, 18}[stars - 1] + 1;
         this.difficulty = difficulty;
         this.lastQuestion = lastQuestion;
         this.damage = damage;
@@ -36,14 +38,33 @@ public final class Round {
 
     /** Find the first wave whose last question has not been passed. */
     public static Round forQuestion(int number) {
-        if (number >= 1) {
-            for (Round wave : WAVES) {
-                if (number <= wave.lastQuestion) {
-                    return wave;
-                }
+        return forQuestion(number, Difficulty.EASY);
+    }
+
+    /** Keep all 22 questions while starting at the selected wanted level. */
+    public static Round forQuestion(int number, Difficulty start) {
+        if (number < 1 || number > TOTAL_QUESTIONS) {
+            throw new IllegalArgumentException("Question number must be 1 to 22");
+        }
+        int[] counts = switch (start) {
+            case EASY -> new int[]{3, 3, 4, 4, 4, 4};
+            case MEDIUM -> new int[]{0, 0, 6, 6, 5, 5};
+            case HARD -> new int[]{0, 0, 0, 0, 11, 11};
+        };
+        int last = 0;
+        for (int i = 0; i < counts.length; i++) {
+            int first = last + 1;
+            last += counts[i];
+            if (number <= last) {
+                Round template = WAVES[i];
+                Round wave = new Round(template.stars, template.difficulty, last,
+                        template.damage, template.multipleChoiceSeconds,
+                        template.trueFalseSeconds, template.transitionSeconds);
+                wave.firstQuestion = first;
+                return wave;
             }
         }
-        throw new IllegalArgumentException("Question number must be 1 to " + TOTAL_QUESTIONS);
+        throw new IllegalStateException("Invalid wave schedule");
     }
 
     public int getStars() {
@@ -63,7 +84,7 @@ public final class Round {
     }
 
     public int getFirstQuestion() {
-        return stars == 1 ? 1 : WAVES[stars - 2].lastQuestion + 1;
+        return firstQuestion;
     }
 
     public int getQuestionCount() {
@@ -76,6 +97,6 @@ public final class Round {
 
     /** The last question in each difficulty tier is a bonus, still within the 22. */
     public boolean isBonus(int number) {
-        return stars % 2 == 0 && number == lastQuestion;
+        return number == 6 || number == 14 || number == 22;
     }
 }

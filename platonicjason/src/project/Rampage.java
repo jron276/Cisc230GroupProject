@@ -13,33 +13,53 @@ public final class Rampage {
     /** Actual changes after applying the cash and HP floors, before survival rewards. */
     public record Answer(boolean correct, boolean timedOut, int cashChange, int healthLost) {}
 
-    /** A completed run can be handed to the leaderboard without exposing the player. */
-    public record Result(String name, Status status, int stars, int correct, int incorrect,
-                         int timeouts, int bonusCorrect, int health, int cashBeforeBonuses,
-                         int healthBonus, int cashBonus, int completionBonus, int finalCash) {
-        public int questionsPlayed() {
-            return correct + incorrect + timeouts;
-        }
+/** Stores the completed run and its final scoring breakdown. */
+public record Result(String name, Status status, int stars,
+                     int correct, int incorrect, int timeouts,
+                     int bonusCorrect, int health,
+                     int cashBeforeBonuses, int healthBonus,
+                     int cashBonus, int completionBonus,
+                     int wastedDeduction, int finalCash) {
+
+    public int questionsPlayed() {
+        return correct + incorrect + timeouts;
     }
+}
 
     private static final int CASH_PER_HP = 10;
     private static final int COMPLETION_REWARD = 500;
     private static final double CASH_BONUS_RATE = 0.025;
+    // Percentage of remaining cash lost when the player is WASTED.
+    private static final double WASTED_DEDUCTION_RATE = 0.05;
 
     private final Player player;
+    private final Round.Difficulty startingDifficulty;
     private final Random random;
     private Scoring activeOffer;
     private int bonusCorrect;
     private Result result;
 
     public Rampage(String name) {
-        this(name, new Random());
+        this(name, Round.Difficulty.EASY, new Random());
     }
 
     /** A seeded Random makes it possible to replay the same payout sequence in tests. */
     public Rampage(String name, Random random) {
+        this(name, Round.Difficulty.EASY, random);
+    }
+
+    public Rampage(String name, Round.Difficulty difficulty) {
+        this(name, difficulty, new Random());
+    }
+
+    public Rampage(String name, Round.Difficulty difficulty, Random random) {
+        startingDifficulty = Objects.requireNonNull(difficulty);
         player = new Player(name);
         this.random = Objects.requireNonNull(random);
+    }
+
+    public Round.Difficulty getStartingDifficulty() {
+        return startingDifficulty;
     }
 
     public String getName() {
@@ -74,7 +94,7 @@ public final class Rampage {
     }
 
     public Round getRound() {
-        return Round.forQuestion(getQuestionNumber());
+        return Round.forQuestion(getQuestionNumber(), startingDifficulty);
     }
 
     /** Start a prompt, using true for true/false and false for multiple choice. */
@@ -83,8 +103,7 @@ public final class Rampage {
             throw new IllegalStateException("Cannot start another question now.");
         }
         Round round = getRound();
-        activeOffer = new Scoring(round.getDifficulty(), round.getTimeLimit(trueFalse),
-                round.isBonus(getQuestionNumber()), random);
+        activeOffer = Scoring.rampageOffer(round, trueFalse, getQuestionNumber(), random);
         return activeOffer;
     }
 
@@ -119,25 +138,45 @@ public final class Rampage {
         return feedback;
     }
 
+    /** Escape ends the run with the same deduction as losing all health. */
+    public void endRun() {
+        if (!isOver()) {
+            activeOffer = null;
+            finish(Status.WASTED, getRound());
+        }
+    }
+
     public Answer timeOut(Scoring offer) {
         return submitAnswer(offer, false, offer.getTimeLimit());
     }
 
-    /** Award survival bonuses once and keep a stable copy of the final statistics. */
+    /** Applies survival bonuses or the WASTED deduction once. */
     private void finish(Status status, Round round) {
         int base = getCash();
         int healthBonus = 0;
         int cashBonus = 0;
         int completionBonus = 0;
+        int wastedDeduction = 0;
+
         if (status == Status.RAMPAGE_PASSED) {
             healthBonus = getHealth() * CASH_PER_HP;
             cashBonus = (int) Math.round(base * CASH_BONUS_RATE);
             completionBonus = COMPLETION_REWARD;
+
             player.giveCash(healthBonus + cashBonus + completionBonus);
+
+        } else if (status == Status.WASTED) {
+            wastedDeduction = (int) Math.round(
+                    base * WASTED_DEDUCTION_RATE);
+
+            player.giveCash(-wastedDeduction);
         }
-        result = new Result(getName(), status, round.getStars(), getCorrect(), getIncorrect(),
-                getTimeouts(), bonusCorrect, getHealth(), base, healthBonus, cashBonus,
-                completionBonus, getCash());
+
+        result = new Result(getName(), status, round.getStars(),
+                getCorrect(), getIncorrect(), getTimeouts(),
+                bonusCorrect, getHealth(), base, healthBonus,
+                cashBonus, completionBonus, wastedDeduction,
+                getCash());
     }
 
     /** Partial runs cannot be submitted as completed scores. */
